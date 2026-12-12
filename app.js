@@ -1114,8 +1114,30 @@ function createVideoCard(video) {
     const thumbnailContainer = document.createElement('div');
     thumbnailContainer.className = 'thumbnail-container';
     
-    const ready = !video.encoding_status || video.encoding_status === 'ready';
-    if (ready) {
+    if (['pending', 'processing'].includes(video.encoding_status)) {
+        window.replayHub.encoding.track(thumbnailContainer, video, result => {
+            if (result.found === false) {
+                allVideos = allVideos.filter(item => item !== video);
+                card.remove();
+                return;
+            }
+            Object.assign(video, result);
+            thumbnailContainer.replaceChildren();
+            showPreview();
+        }, () => allVideos.includes(video));
+    } else {
+        showPreview();
+    }
+
+    function showPreview() {
+        if (video.encoding_status === 'failed') {
+            const error = document.createElement('span');
+            error.className = 'thumbnail-unavailable';
+            error.textContent = 'Encoding failed';
+            thumbnailContainer.append(error);
+            return;
+        }
+
         const images = window.replayHub.images;
         const sources = [...new Set([
             ...(video.gallery_image_urls || []),
@@ -1135,16 +1157,13 @@ function createVideoCard(video) {
         } else {
             thumbnailContainer.append(unavailable);
         }
+
+        const duration = document.createElement('span');
+        duration.className = 'video-duration';
+        duration.textContent = formatDuration(video.duration || 0);
+        thumbnailContainer.appendChild(duration);
     }
 
-    // Create the duration badge
-    const duration = document.createElement('span');
-    duration.className = 'video-duration';
-    const labels = {pending: 'Queued', processing: 'Encoding', failed: 'Encoding failed'};
-    duration.textContent = labels[video.encoding_status] || formatDuration(video.duration || 0);
-    
-    thumbnailContainer.appendChild(duration);
-    
     // Create video info section
     const videoInfo = document.createElement('div');
     videoInfo.className = 'video-info';

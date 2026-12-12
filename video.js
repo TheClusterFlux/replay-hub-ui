@@ -239,16 +239,23 @@ async function initializeVideoUI(s3Url, videoId, videoData = null) {
     const encodingStatus = videoData?.encoding_status;
     if (encodingStatus === 'pending' || encodingStatus === 'processing') {
       const container = document.querySelector('.video-container');
+      const panel = document.createElement('section');
+      panel.className = 'encoding-panel';
       const heading = document.createElement('h1');
       heading.textContent = videoData.title || 'Replay';
-      const status = document.createElement('p');
-      status.setAttribute('role', 'status');
-      status.textContent = encodingMessage(encodingStatus);
+      const message = document.createElement('p');
+      message.textContent = 'The player will open here automatically when your replay is ready.';
       const back = document.createElement('a');
       back.href = 'index.html';
       back.textContent = 'Back to library';
-      container.replaceChildren(heading, status, back);
-      if (videoId) pollEncodingUntilReady(videoId, status);
+      container.replaceChildren(panel);
+      panel.append(heading);
+      window.replayHub.encoding.track(panel, videoData, (result) => {
+        if (result.found === false) showErrorMessage('This video is no longer available.');
+        else if (result.encoding_status === 'ready') window.location.reload();
+        else showErrorMessage(result.encoding_error || 'Video encoding failed. Try a smaller clip.');
+      });
+      panel.append(message, back);
       return;
     }
     if (encodingStatus === 'failed') {
@@ -335,44 +342,6 @@ async function initializeVideoUI(s3Url, videoId, videoData = null) {
   } catch (err) {
     console.error("Error initializing video:", err);
     showErrorMessage('Error initializing video: ' + (err.message || 'Unknown error'));
-  }
-}
-
-/**
- * Poll server encoding status and reload when the HLS manifest is ready.
- */
-function encodingMessage(state) {
-  return state === 'pending'
-    ? 'Queued for server encoding. Playback will open here when the replay is ready.'
-    : 'The server is encoding this replay. Playback will open here when it is ready.';
-}
-
-async function pollEncodingUntilReady(videoId, status) {
-  const base = window.BASE_URL || 'https://replay-hub.theclusterflux.com';
-  while (true) {
-    await new Promise((r) => setTimeout(r, document.hidden ? 30000 : 5000));
-    try {
-      const res = await fetch(`${base}/api/videos/${videoId}/encoding-status`);
-      if (!res.ok) continue;
-      const data = await res.json();
-      if (data.found === false) {
-        showErrorMessage('This video is no longer available.');
-        return;
-      }
-      if (['pending', 'processing'].includes(data.encoding_status)) {
-        status.textContent = encodingMessage(data.encoding_status);
-      }
-      if (data.encoding_status === 'ready' && data.hls_manifest_url) {
-        window.location.reload();
-        return;
-      }
-      if (data.encoding_status === 'failed') {
-        showErrorMessage(data.encoding_error || 'Video encoding failed. Try a smaller clip.');
-        return;
-      }
-    } catch (err) {
-      console.warn('Encoding status poll failed:', err);
-    }
   }
 }
 
