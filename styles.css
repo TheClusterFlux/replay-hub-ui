@@ -1,5 +1,5 @@
 :root {
-  --primary-color: #ff0000;
+  --primary-color: #c91523;
   --secondary-color: #0f0f0f;
   --text-color: #030303;
   --text-secondary-color: #606060;
@@ -7,6 +7,12 @@
   --bg-secondary-color: #ffffff;
   --border-color: #e5e5e5;
   --accent-color: #065fd4;
+  --accent-text: #0655b9;
+  --field-bg: #fff;
+  --field-border: #878787;
+  --danger-text: #ae2035;
+  --success-text: #14743b;
+  color-scheme: light dark;
   --hover-color: #e5e5e5;
 }
 
@@ -101,7 +107,7 @@ body {
 }
 
 .login-btn {
-  background-color: #007cba;
+  background-color: #046a9f;
   color: white;
   border: none;
   padding: 8px 16px;
@@ -116,7 +122,7 @@ body {
 }
 
 .register-btn {
-  background-color: #2196F3;
+  background-color: var(--accent-color);
   color: white;
   border: none;
   padding: 8px 16px;
@@ -127,7 +133,7 @@ body {
 }
 
 .register-btn:hover {
-  background-color: #0b7dda;
+  background-color: #0351b7;
 }
 
 .upload-btn:hover:not(:disabled) {
@@ -135,10 +141,9 @@ body {
 }
 
 .upload-btn:disabled {
-  background-color: #ccc;
-  color: #666;
+  background-color: var(--hover-color);
+  color: var(--text-secondary-color);
   cursor: not-allowed;
-  opacity: 0.6;
 }
 
 /* Profile button and dropdown */
@@ -312,7 +317,7 @@ body {
 }
 
 .video-card:focus-visible {
-  outline: 3px solid var(--accent-color);
+  outline: 3px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -480,7 +485,7 @@ body {
 }
 
 .plyr__control--pressed {
-  background: var(--primary-color);
+  background: #c91523;
   color: white;
 }
 
@@ -743,7 +748,7 @@ body {
 }
 
 .more-option-item.delete-option {
-  color: #dc3545;
+  color: var(--danger-text);
   border-top: 1px solid #eee;
 }
 
@@ -806,12 +811,12 @@ body {
 }
 
 .inline-edit-save {
-  background: #28a745;
+  background: #16713c;
   color: white;
 }
 
 .inline-edit-save:hover {
-  background: #218838;
+  background: #10552c;
 }
 
 .inline-edit-cancel {
@@ -848,6 +853,8 @@ body {
 
 .delete-confirmation-content {
   position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
   background: white;
   border-radius: 12px;
   max-width: 400px;
@@ -865,7 +872,7 @@ body {
 }
 
 .delete-confirmation-header i {
-  color: #dc3545;
+  color: var(--danger-text);
   font-size: 1.5rem;
 }
 
@@ -908,12 +915,13 @@ body {
 }
 
 .delete-warning i {
-  color: #f39c12;
+  color: inherit;
   margin-top: 2px;
 }
 
 .delete-confirmation-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 16px 20px 20px;
   justify-content: flex-end;
@@ -942,7 +950,7 @@ body {
 }
 
 .delete-confirm-btn {
-  background: #dc3545;
+  background: #bd263d;
   color: white;
 }
 
@@ -997,7 +1005,7 @@ body {
   width: 40px;
   height: 40px;
   background-color: #ddd;
-  color: #666;
+  color: #505050;
   border-radius: 50%;
   font-weight: bold;
   display: flex;
@@ -1169,8 +1177,8 @@ body {
 }
 
 .upload-tab.active {
-  color: var(--accent-color);
-  border-bottom-color: var(--accent-color);
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
 }
 
 .upload-content {
@@ -1182,7 +1190,7 @@ body {
 }
 
 .dropzone {
-  border: 2px dashed var(--border-color);
+  border: 2px dashed var(--field-border);
   border-radius: 12px;
   padding: 32px 16px;
   text-align: center;
@@ -1196,7 +1204,7 @@ body {
   background-color: rgba(6, 95, 212, 0.05);
 }
 
-.dropzone.active {
+.dropzone.dragover {
   border-color: var(--accent-color);
   background-color: rgba(6, 95, 212, 0.05);
 }
@@ -1222,10 +1230,7 @@ body {
 }
 
 .form-group label {
-  display: block;
-  margin-bottom: 8px;
   font-size: 14px;
-  color: var(--text-secondary-color);
 }
 
 /* Form Controls */
@@ -1236,7 +1241,7 @@ body {
     border-radius: 8px;
     font-size: 16px;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    background-color: #ffffff;
+    background-color: var(--field-bg);
 }
 
 .form-control:focus {
@@ -1274,21 +1279,21 @@ body {
 }
 
 .conversion-status.converting {
-    color: #ffc107;
+    color: var(--accent-text);
 }
 
 .conversion-status.success {
-    color: #28a745;
+    color: var(--success-text);
 }
 
 .conversion-status.error {
-    color: #dc3545;
+    color: var(--danger-text);
 }
 
 /* Conversion Settings */
 .conversion-settings {
-    background-color: #f8f9fa;
-    border: 1px solid #e9ecef;
+    background-color: var(--bg-secondary-color);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 16px;
     margin-top: 12px;
@@ -1314,7 +1319,7 @@ body {
     min-width: 120px;
     font-weight: 500;
     margin-right: 12px;
-    color: #495057;
+    color: var(--text-color);
 }
 
 .setting-group .form-control {
@@ -1361,11 +1366,16 @@ body {
 
 /* Progress bar */
 .progress-container {
-  margin-top: 16px;
+  margin: 16px 0;
+  padding: 16px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
 }
 
 .progress-bar {
-  height: 4px;
+  height: 6px;
   background-color: var(--border-color);
   border-radius: 2px;
   overflow: hidden;
@@ -1373,7 +1383,7 @@ body {
 
 .progress {
   height: 100%;
-  background-color: var(--accent-color);
+  background-color: var(--accent-text);
   width: 0%;
   transition: width 0.3s;
 }
@@ -1383,7 +1393,9 @@ body {
 }
 
 .upload-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
   align-items: center;
   padding: 8px 0;
   border-bottom: 1px solid var(--border-color);
@@ -1499,11 +1511,12 @@ body {
   top: 0;
   width: 100%;
   height: 100%;
+  overflow-y: auto;
   background-color: rgba(0,0,0,0.5);
 }
 
 .auth-modal .modal-content {
-  background-color: #fefefe;
+  background-color: var(--bg-secondary-color);
   margin: 5% auto;
   padding: 0;
   border: none;
@@ -1514,7 +1527,7 @@ body {
 }
 
 .auth-modal .modal-header {
-  background-color: #007cba;
+  background-color: #046a9f;
   color: white;
   padding: 1rem;
   border-radius: 8px 8px 0 0;
@@ -1552,7 +1565,7 @@ body {
   display: block;
   margin-bottom: 0.5rem;
   font-weight: 500;
-  color: #333;
+  color: var(--text-color);
 }
 
 .form-group input,
@@ -1569,14 +1582,14 @@ body {
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #007cba;
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 2px rgba(0, 124, 186, 0.2);
 }
 
 .form-group small {
   display: block;
   margin-top: 0.25rem;
-  color: #666;
+  color: var(--text-secondary-color);
   font-size: 0.875rem;
 }
 
@@ -1598,7 +1611,7 @@ body {
 }
 
 .form-actions button[type="submit"] {
-  background-color: #007cba;
+  background-color: #046a9f;
   color: white;
 }
 
@@ -1652,15 +1665,15 @@ body {
 }
 
 .auth-message.success {
-  background-color: #28a745;
+  background-color: #16713c;
 }
 
 .auth-message.error {
-  background-color: #dc3545;
+  background-color: #bd263d;
 }
 
 .auth-message.info {
-  background-color: #17a2b8;
+  background-color: #086c81;
 }
 
 @keyframes slideIn {
@@ -1722,32 +1735,17 @@ body {
 @media (prefers-color-scheme: dark) {
   :root {
     --text-color: #ffffff;
-    --text-secondary-color: #aaaaaa;
+    --text-secondary-color: #bcbcbc;
+    --primary-color: #ff727c;
+    --accent-text: #89c1ff;
+    --field-bg: #303030;
+    --field-border: #858585;
+    --danger-text: #ff929c;
+    --success-text: #75d99a;
     --bg-color: #0f0f0f;
     --bg-secondary-color: #212121;
     --border-color: #383838;
     --hover-color: #383838;
-  }
-
-  /* Dark theme for auth modals */
-  .auth-modal .modal-content {
-    background-color: #1e1e1e;
-    color: #ffffff;
-  }
-
-  .auth-modal .form-group label {
-    color: #ffffff;
-  }
-
-  .auth-modal .form-group input,
-  .auth-modal .form-group textarea {
-    background-color: #333;
-    color: #ffffff;
-    border-color: #555;
-  }
-
-  .auth-modal .form-group small {
-    color: #aaa;
   }
 
   .profile-dropdown .dropdown-menu {
@@ -1794,7 +1792,7 @@ body {
 /* Old owner-controls styles removed - replaced with enhanced version */
 
 .danger-btn {
-  background: #dc3545;
+  background: #bd263d;
   color: white;
   border: none;
   padding: 10px 20px;
@@ -1813,7 +1811,7 @@ body {
 
 /* Comment delete buttons */
 .delete-action {
-  background: #dc3545 !important;
+  background: #bd263d !important;
   color: white !important;
   border-radius: 4px !important;
   padding: 4px 8px !important;
@@ -1866,19 +1864,19 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #dc3545;
+  color: var(--danger-text);
   font-size: 14px;
   font-weight: 600;
   margin: 0 0 8px 0;
 }
 
 .danger-zone-title i {
-  color: #dc3545;
+  color: var(--danger-text);
 }
 
 .danger-warning {
   font-size: 12px;
-  color: #6c757d;
+  color: var(--text-secondary-color);
   margin: 8px 0 0 0;
   font-style: italic;
 }
@@ -1898,7 +1896,7 @@ body {
 .edit-btn {
   background: rgba(0, 124, 186, 0.1);
   border: 1px solid rgba(0, 124, 186, 0.3);
-  color: #007cba;
+  color: var(--accent-text);
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 12px;
@@ -1976,7 +1974,7 @@ body {
   }
   
   .more-option-item.delete-option {
-    color: #ff6b6b;
+    color: var(--danger-text);
     border-top-color: #555;
   }
   
@@ -2044,7 +2042,7 @@ body {
 
 .download-video-btn:hover {
   text-decoration: none;
-  color: var(--primary-color, #ff6b6b);
+  color: var(--danger-text);
 }
 
 .action-button {
@@ -2064,7 +2062,7 @@ body {
 }
 
 .action-button.active {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .divider {
@@ -2074,185 +2072,86 @@ body {
   margin: 12px 0;
 }
 
-/* Enhanced Upload Progress */
-.progress-container {
-    margin: 20px 0;
-    padding: 20px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
+.form-group input,
+.form-group textarea,
+.search-container input {
+  color: var(--text-color);
+  background: var(--field-bg);
+  border-color: var(--field-border);
 }
 
-.progress-section {
-    margin-bottom: 20px;
+input::placeholder,
+textarea::placeholder,
+.form-group input:disabled,
+.file-size {
+  color: var(--text-secondary-color);
+  opacity: 1;
 }
 
-.progress-section:last-child {
-    margin-bottom: 0;
+.search-container button,
+.comment-input,
+.remove-file {
+  color: var(--text-color);
 }
 
-.progress-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
+.comment-input:focus {
+  border-bottom-color: var(--accent-text);
 }
 
-.progress-title {
-    font-weight: 600;
-    color: #495057;
-    font-size: 14px;
+.video-container a:not([class]),
+.error-message a {
+  color: var(--accent-text);
 }
 
-.progress-status {
-    font-size: 12px;
-    color: #6c757d;
+.search-container,
+.comment-input-container,
+.comment-content,
+.modal {
+  min-width: 0;
 }
 
-.progress-bar-container {
-    position: relative;
-    height: 24px;
-    background: #e9ecef;
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 8px;
+.video-title-large,
+.video-description,
+.video-title-preview,
+.player-tag,
+.comment,
+.file-name,
+.progress-container,
+.file-progress {
+  overflow-wrap: anywhere;
 }
 
-.progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, #007bff, #0056b3);
-    border-radius: 12px;
-    transition: width 0.3s ease;
-    position: relative;
+.file-progress {
+  grid-column: 1 / -1;
 }
 
-.progress-bar.converting {
-    background: linear-gradient(90deg, #ffc107, #e0a800);
+.remove-file {
+  background: transparent;
+  border: 0;
+  padding: 8px;
+  cursor: pointer;
 }
 
-.progress-bar.uploading {
-    background: linear-gradient(90deg, #28a745, #1e7e34);
-}
-
+#upload-status,
 .progress-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: white;
-    font-weight: 600;
-    font-size: 12px;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.progress-details {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    font-size: 12px;
-    color: #6c757d;
+.upload-failed #upload-status,
+.upload-failed .progress-text {
+  color: var(--danger-text);
 }
 
-.progress-detail {
-    display: flex;
-    justify-content: space-between;
+.uploaded .progress-text {
+  color: var(--success-text);
 }
 
-.progress-detail-label {
-    font-weight: 500;
+.upload-failed .progress {
+  background: var(--danger-text);
 }
 
-.progress-detail-value {
-    font-family: 'Courier New', monospace;
-    color: #495057;
-}
-
-/* Conversion Progress Specific */
-.conversion-progress {
-    border-left: 4px solid #ffc107;
-}
-
-.conversion-progress .progress-header {
-    color: #856404;
-}
-
-/* Upload Progress Specific */
-.upload-progress {
-    border-left: 4px solid #28a745;
-}
-
-.upload-progress .progress-header {
-    color: #155724;
-}
-
-/* Progress Animations */
-.progress-bar {
-    position: relative;
-    overflow: hidden;
-}
-
-.progress-bar::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-    animation: shimmer 2s infinite;
-}
-
-@keyframes shimmer {
-    0% { left: -100%; }
-    100% { left: 100%; }
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .progress-details {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-    
-    .progress-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 5px;
-    }
-}
-
-/* Progress Summary */
-.progress-summary {
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 2px solid #dee2e6;
-}
-
-.progress-summary .progress-header {
-    color: #495057;
-}
-
-.progress-summary .progress-bar {
-    background: linear-gradient(90deg, #6f42c1, #5a32a3);
-}
-
-/* Progress Container Enhancements */
-.progress-container {
-    margin: 20px 0;
-    padding: 20px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.progress-container:hover {
-    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-    transition: box-shadow 0.3s ease;
-}
-
-#progress-container > .progress-bar,
-.file-progress > .progress-bar {
-  height: 6px;
-  background: var(--border-color);
+@media (prefers-reduced-motion: reduce) {
+  .progress { transition: none; }
 }

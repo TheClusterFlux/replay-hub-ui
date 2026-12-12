@@ -542,6 +542,7 @@ window.replayHub = window.replayHub || {};
     const errorMessage = `
       <div class="cors-error-message" style="
         background: #ffe6e6;
+        color: #362626;
         border: 2px solid #ff4444;
         border-radius: 8px;
         padding: 20px;
@@ -567,7 +568,7 @@ window.replayHub = window.replayHub || {};
           </div>
         </details>
         <button onclick="window.location.reload()" style="
-          background: #007cba;
+          background: #046a9f;
           color: white;
           border: none;
           padding: 10px 20px;
@@ -808,6 +809,7 @@ window.replayHub = window.replayHub || {};
     const errorMessage = `
       <div class="corrupted-video-error" style="
         background: #ffe6e6;
+        color: #362626;
         border: 2px solid #ff4444;
         border-radius: 8px;
         padding: 20px;
@@ -850,7 +852,7 @@ window.replayHub = window.replayHub || {};
         
         <div style="margin-top: 20px;">
           <button onclick="window.location.reload()" style="
-            background: #007cba;
+            background: #046a9f;
             color: white;
             border: none;
             padding: 10px 20px;
@@ -859,7 +861,7 @@ window.replayHub = window.replayHub || {};
             margin: 5px;
           ">Retry</button>
           <button onclick="window.open('${videoUrl}', '_blank')" style="
-            background: #28a745;
+            background: #16713c;
             color: white;
             border: none;
             padding: 10px 20px;
@@ -868,7 +870,7 @@ window.replayHub = window.replayHub || {};
             margin: 5px;
           ">Download File</button>
           <a href="index.html" style="
-            background: #6c757d;
+            background: #535e68;
             color: white;
             text-decoration: none;
             padding: 10px 20px;
@@ -901,6 +903,7 @@ window.replayHub = window.replayHub || {};
     const errorMessage = `
       <div class="network-error-message" style="
         background: #ffe6e6;
+        color: #362626;
         border: 2px solid #ff4444;
         border-radius: 8px;
         padding: 20px;
@@ -937,7 +940,7 @@ window.replayHub = window.replayHub || {};
         
         <div style="margin-top: 15px;">
           <button onclick="window.location.reload()" style="
-            background: #007cba;
+            background: #046a9f;
             color: white;
             border: none;
             padding: 10px 20px;
@@ -946,7 +949,7 @@ window.replayHub = window.replayHub || {};
             margin: 5px;
           ">Retry</button>
           <button onclick="testVideoUrlInNewTab('${videoUrl}')" style="
-            background: #28a745;
+            background: #16713c;
             color: white;
             border: none;
             padding: 10px 20px;
@@ -1054,13 +1057,14 @@ window.replayHub = window.replayHub || {};
     const errorMessage = `
       <div class="content-type-error-message" style="
         background: #fff4e0;
+        color: #362626;
         border: 2px solid #ffa500;
         border-radius: 8px;
         padding: 20px;
         margin: 20px 0;
         text-align: center;
       ">
-        <h3 style="color: #cc7a00; margin-top: 0;">📝 Content-Type Issue</h3>
+        <h3 style="color: #8a4d00; margin-top: 0;">📝 Content-Type Issue</h3>
         <p><strong>${issue}</strong></p>
         <p>The video file doesn't have the correct Content-Type header set in S3.</p>
         <details style="margin-top: 15px; text-align: left;">
@@ -1083,7 +1087,7 @@ window.replayHub = window.replayHub || {};
           </div>
         </details>
         <button onclick="window.location.reload()" style="
-          background: #007cba;
+          background: #046a9f;
           color: white;
           border: none;
           padding: 10px 20px;

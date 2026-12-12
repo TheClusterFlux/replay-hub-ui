@@ -786,6 +786,31 @@ function responseMessage(status, fallback) {
     return fallback;
 }
 
+// Some browsers cannot decode HEVC or AVI. In that case the server will
+// inspect the file after upload, as it does for desktop clients.
+function readVideoMetadata(file) {
+    return new Promise(resolve => {
+        const video = document.createElement('video');
+        const url = URL.createObjectURL(file);
+        const timeout = setTimeout(() => finish({}), 5000);
+        function finish(details) {
+            clearTimeout(timeout);
+            video.onloadedmetadata = video.onerror = null;
+            video.removeAttribute('src');
+            video.load();
+            URL.revokeObjectURL(url);
+            resolve(details);
+        }
+        video.preload = 'metadata';
+        video.onerror = () => finish({});
+        video.onloadedmetadata = () => {
+            const {videoWidth: width, videoHeight: height, duration} = video;
+            finish(width && height && Number.isFinite(duration) ? {width, height, duration} : {});
+        };
+        video.src = url;
+    });
+}
+
 async function uploadWithStrategy(file, meta, report) {
     const config = await fetchAppConfig();
     const deviceLimit = (navigator.deviceMemory || 4) * 16 * 1024 * 1024;
@@ -799,10 +824,11 @@ async function uploadWithStrategy(file, meta, report) {
         }
     }
     report({phase: 'Checking server encoding capacity', percent: 0});
+    const details = await readVideoMetadata(file);
     const token = localStorage.getItem('replay_hub_token') || sessionStorage.getItem('replay_hub_token');
     const check = await fetch(`${BASE_URL}/upload/server-check`, {
         method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${token}`},
-        body: JSON.stringify({size: file.size}),
+        body: JSON.stringify({size: file.size, ...details}),
     });
     if (!check.ok) throw await responseError(check, 'Could not check server capacity. Please retry.');
     const data = new FormData();
@@ -1274,6 +1300,8 @@ function initUploadModal() {
     const bulkUploadForm = document.getElementById('bulk-upload-form');
     const singleDropzone = document.getElementById('single-dropzone');
     const bulkDropzone = document.getElementById('bulk-dropzone');
+    const singlePrompt = singleDropzone?.innerHTML;
+    const bulkPrompt = bulkDropzone?.innerHTML;
     const progressContainer = document.getElementById('progress-container');
     const uploadProgress = document.getElementById('upload-progress');
     const uploadStatus = document.getElementById('upload-status');
@@ -1520,7 +1548,7 @@ function initUploadModal() {
                             <p class="file-name"></p>
                             <p class="file-size">${formatFileSize(file.size)}</p>
                         </div>
-                        <button type="button" class="remove-file" data-index="${index}">
+                        <button type="button" class="remove-file" data-index="${index}" aria-label="Remove file">
                             <i class="fas fa-times"></i>
                         </button>
                     `;
@@ -1580,11 +1608,13 @@ function initUploadModal() {
             }
               // No need to check for username, as it's pre-filled and disabled for logged-in users
             
+            if (uploading) return;
             // Show progress bar
+            progressContainer?.classList.remove('upload-failed');
+            if (uploadProgress) uploadProgress.style.width = '0%';
             if (progressContainer) progressContainer.style.display = 'block';
             if (uploadStatus) uploadStatus.textContent = 'Preparing to upload...';
             
-            if (uploading) return;
             uploading = true;
             const submit = uploadForm.querySelector('[type=submit]');
             submit.disabled = true;
@@ -1627,6 +1657,7 @@ function initUploadModal() {
                 uploading = false;
                 submit.disabled = false;
                 console.error('Error uploading video:', error);
+                progressContainer?.classList.add('upload-failed');
                 if (uploadStatus) uploadStatus.textContent = `Error: ${error.message}`;
             }
         });
@@ -1683,7 +1714,7 @@ function initUploadModal() {
                                 <div class="progress-bar">
                                     <div class="progress" style="width: 0%"></div>
                                 </div>
-                                <div class="progress-text">Preparing...</div>
+                                <div class="progress-text" role="status">Preparing...</div>
                             </div>
                         `);
                     }
@@ -1816,26 +1847,9 @@ function initUploadModal() {
             }
         }
         
-        if (singleDropzone) {
-            singleDropzone.innerHTML = `
-                <div class="dropzone-icon">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                </div>
-                <p class="dropzone-text">Drag and drop a video here or click to select</p>
-                <p class="dropzone-subtext">MP4, WebM, MOV or AVI. Large files use server encoding.</p>
-            `;
-        }
-        
-        if (bulkDropzone) {
-            bulkDropzone.innerHTML = `
-                <div class="dropzone-icon">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                </div>
-                <p class="dropzone-text">Drag and drop multiple videos here or click to select</p>
-                <p class="dropzone-subtext">MP4, WebM, MOV or AVI. Large files use server encoding.</p>
-            `;
-        }
-        
+        if (singleDropzone) singleDropzone.innerHTML = singlePrompt;
+        if (bulkDropzone) bulkDropzone.innerHTML = bulkPrompt;
+
         if (uploadList) {
             uploadList.style.display = 'none';
             uploadList.innerHTML = '';

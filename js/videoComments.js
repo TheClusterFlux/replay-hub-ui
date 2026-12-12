@@ -999,7 +999,9 @@ window.replayHub = window.replayHub || {};
     const style = document.createElement('style');
     style.textContent = `
       .share-modal {
-        background: white;
+        background: var(--bg-secondary-color);
+        color: var(--text-color);
+        overflow-wrap: anywhere;
         border-radius: 12px;
         width: 90%;
         max-width: 500px;
@@ -1010,7 +1012,7 @@ window.replayHub = window.replayHub || {};
       
       .share-modal-header {
         padding: 20px;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid var(--border-color);
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -1018,7 +1020,7 @@ window.replayHub = window.replayHub || {};
       
       .share-modal-header h3 {
         margin: 0;
-        color: #333;
+        color: var(--text-color);
         font-size: 1.2em;
       }
       
@@ -1027,12 +1029,12 @@ window.replayHub = window.replayHub || {};
         border: none;
         font-size: 24px;
         cursor: pointer;
-        color: #666;
+        color: var(--text-secondary-color);
         padding: 5px;
       }
       
       .share-modal-close:hover {
-        color: #000;
+        color: var(--text-color);
       }
       
       .share-modal-body {
@@ -1042,26 +1044,26 @@ window.replayHub = window.replayHub || {};
       .share-preview {
         margin-bottom: 20px;
         padding: 15px;
-        background: #f8f9fa;
+        background: var(--bg-color);
         border-radius: 8px;
       }
       
       .share-preview h4 {
         margin: 0 0 10px 0;
-        color: #333;
+        color: var(--text-color);
         font-size: 1.1em;
       }
       
       .share-description {
         margin: 10px 0;
-        color: #666;
+        color: var(--text-secondary-color);
         font-size: 0.9em;
         line-height: 1.4;
       }
       
       .share-note {
         margin: 10px 0 0 0;
-        color: #28a745;
+        color: var(--success-text);
         font-size: 0.85em;
         font-weight: 500;
       }
@@ -1074,7 +1076,7 @@ window.replayHub = window.replayHub || {};
         display: block;
         margin-bottom: 5px;
         font-weight: 500;
-        color: #333;
+        color: var(--text-color);
       }
       
       .url-input-group {
@@ -1085,16 +1087,18 @@ window.replayHub = window.replayHub || {};
       .share-url-input {
         flex: 1;
         padding: 10px;
-        border: 1px solid #ddd;
+        min-width: 0;
+        color: var(--text-color);
+        border: 1px solid var(--field-border);
         border-radius: 6px;
         font-family: monospace;
         font-size: 0.9em;
-        background: #f8f9fa;
+        background: var(--bg-color);
       }
       
       .copy-url-btn {
         padding: 10px 15px;
-        background: #007bff;
+        background: var(--accent-color);
         color: white;
         border: none;
         border-radius: 6px;
@@ -1109,7 +1113,7 @@ window.replayHub = window.replayHub || {};
       
       .share-social h5 {
         margin: 0 0 10px 0;
-        color: #333;
+        color: var(--text-color);
         font-size: 1em;
       }
       
@@ -1139,15 +1143,15 @@ window.replayHub = window.replayHub || {};
         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
       }
       
-      .share-btn.twitter { background: #1da1f2; }
-      .share-btn.facebook { background: #1877f2; }
-      .share-btn.whatsapp { background: #25d366; }
-      .share-btn.telegram { background: #0088cc; }
-      .share-btn.reddit { background: #ff4500; }
-      .share-btn.email { background: #6c757d; }
+      .share-btn.twitter { background: #086396; }
+      .share-btn.facebook { background: #125abe; }
+      .share-btn.whatsapp { background: #116736; }
+      .share-btn.telegram { background: #046a9f; }
+      .share-btn.reddit { background: #b23400; }
+      .share-btn.email { background: #535e68; }
       
       .share-tips {
-        background: #f8f9fa;
+        background: var(--bg-color);
         padding: 15px;
         border-radius: 8px;
         border-left: 4px solid #28a745;
@@ -1155,7 +1159,7 @@ window.replayHub = window.replayHub || {};
       
       .share-tips h5 {
         margin: 0 0 10px 0;
-        color: #333;
+        color: var(--text-color);
         font-size: 0.95em;
       }
       
@@ -1167,7 +1171,7 @@ window.replayHub = window.replayHub || {};
       .share-tips li {
         margin-bottom: 5px;
         font-size: 0.85em;
-        color: #666;
+        color: var(--text-secondary-color);
         line-height: 1.4;
       }
       
