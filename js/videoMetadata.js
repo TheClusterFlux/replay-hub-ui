@@ -15,7 +15,7 @@ window.replayHub = window.replayHub || {};
 
   // Get utility functions from the utils module
   const { formatViews, formatDate, formatVideoTitle, extractUUID } = window.replayHub.utils;
-  const BASE_URL = window.BASE_URL;
+  const BASE_URL = window.replayHub.utils.BASE_URL;
 
   /**
    * Fetch video details from the server
@@ -264,7 +264,7 @@ window.replayHub = window.replayHub || {};
     updateElement('video-uploader', `by ${uploaderName}`);
     
     // Update description
-    updateElement('video-description', videoData.description);
+    updateElement('video-description', videoData.description || '');
     
     // Update players section
     updatePlayersSection(videoData.players);
@@ -280,10 +280,7 @@ window.replayHub = window.replayHub || {};
       document.title = `${videoData.title} - Replay Hub`;
     }
     
-    // Set video poster if thumbnail is available
-    if (videoData.thumbnail_id) {
-      updateThumbnail(videoData.thumbnail_id);
-    }
+    updatePoster(videoData);
     
     // Show edit controls if current user is the uploader
     showEditControlsIfOwner(videoData);
@@ -296,7 +293,7 @@ window.replayHub = window.replayHub || {};
    */
   function updateElement(elementId, content) {
     const element = document.getElementById(elementId);
-    if (element && content) {
+    if (element && content != null) {
       element.textContent = content;
     }
   }
@@ -320,22 +317,31 @@ window.replayHub = window.replayHub || {};
     }
   }
 
-  /**
-   * Update video thumbnail
-   * @param {string} thumbnailId - The thumbnail ID
-   */
-  function updateThumbnail(thumbnailId) {
-    const thumbnailUrl = `${BASE_URL}/thumbnail/${thumbnailId}`;
-    
+  async function updatePoster(video) {
     const player = document.getElementById('video-player');
-    if (player) {
-      player.poster = thumbnailUrl;
-      
-      // If we're using VideoJS
-      const vjsPlayer = window.videojs && window.videojs.getPlayer('video-player');
-      if (vjsPlayer) {
-        vjsPlayer.poster(thumbnailUrl);
+    const wrapper = player?.closest('.video-player-wrapper');
+    if (!wrapper) return;
+    wrapper.querySelector('.image-spinner')?.remove();
+    const images = window.replayHub.images;
+    const sources = images.replaySources(video, BASE_URL);
+    if (!sources.length || !player.paused || player.played.length || player.error) return;
+
+    const pending = images.spinner();
+    wrapper.append(pending);
+    const dismiss = () => pending.remove();
+    player.addEventListener('play', dismiss);
+    player.addEventListener('error', dismiss);
+    try {
+      const image = await images.load(sources, true);
+      if (image && pending.parentNode === wrapper) {
+        player.poster = image.src;
+        const plyr = window.replayHub.videoPlayer?.getCurrentPlayer();
+        if (plyr) plyr.poster = image.src;
       }
+    } finally {
+      dismiss();
+      player.removeEventListener('play', dismiss);
+      player.removeEventListener('error', dismiss);
     }
   }
 
@@ -355,9 +361,12 @@ window.replayHub = window.replayHub || {};
       
       // Update players content
       if (videoPlayers) {
-        videoPlayers.innerHTML = players.map(player => 
-          `<span class="player-tag">${player}</span>`
-        ).join('');
+        videoPlayers.replaceChildren(...players.map(player => {
+          const tag = document.createElement('span');
+          tag.className = 'player-tag';
+          tag.textContent = player;
+          return tag;
+        }));
       }
     } else {
       // Hide players section if no players
@@ -412,11 +421,8 @@ window.replayHub = window.replayHub || {};
     });
     
     // Check if current user is the uploader using multiple strategies
-    const isOwner = videoData.uploader_id === currentUser.id ||
-                   videoData.uploader_username === currentUser.username ||
-                   videoData.uploader === currentUser.username ||
-                   videoData.uploader === currentUser.display_name ||
-                   videoData.user_id === currentUser.id;
+    const ownerId = videoData.uploader_id || videoData.user_id;
+    const isOwner = ownerId ? ownerId === currentUser.id : videoData.uploader === currentUser.username;
     
     console.log('🔐 Ownership check result:', {
       'uploader_id === currentUser.id': videoData.uploader_id === currentUser.id,
@@ -740,7 +746,7 @@ window.replayHub = window.replayHub || {};
               updatePlayersSection(processedValue);
             } else {
               window.currentVideoData[field] = newValue;
-              element.innerHTML = newValue;
+              element.textContent = newValue;
             }
             
             if (field === 'title') {
@@ -804,7 +810,7 @@ window.replayHub = window.replayHub || {};
         </div>
         <div class="delete-confirmation-body">
           <p><strong>Are you sure you want to delete this video?</strong></p>
-          <p class="video-title-preview">"${window.currentVideoData.title}"</p>
+          <p class="video-title-preview"></p>
           <div class="delete-warning">
             <i class="fas fa-warning"></i>
             This action cannot be undone. The video, all comments, reactions, and saved bookmarks will be permanently deleted.
@@ -820,6 +826,7 @@ window.replayHub = window.replayHub || {};
       </div>
     `;
 
+    modal.querySelector('.video-title-preview').textContent = window.currentVideoData.title;
     document.body.appendChild(modal);
 
     // Add event listeners

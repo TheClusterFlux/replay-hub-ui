@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script>
+        // Keep address-bar copies and the Share button on the public watch link.
+        const watchUrl = new URL(location.href);
+        if (watchUrl.searchParams.get('play') === '1') {
+            watchUrl.searchParams.delete('play');
+            history.replaceState(history.state, '', watchUrl);
+        }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watch Video - Replay Hub</title>
     
@@ -51,7 +59,7 @@
     <meta name="keywords" content="video, replay, gaming, clips, share">
     <link rel="canonical" href="">
 
-    <link rel="stylesheet" href="styles.css?v=20260528b">
+    <link rel="stylesheet" href="styles.css?v=20261120b">
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
@@ -72,12 +80,13 @@
             </a>
         </div>
         
-        <div class="search-container">
-            <input type="text" id="search-bar" placeholder="Search videos...">
-            <button id="search-button">
+        <form class="search-container" action="index.html" role="search">
+            <input type="text" id="search-bar" name="q" aria-label="Search videos" placeholder="Search videos...">
+            <button id="search-button" aria-label="Search">
                 <i class="fas fa-search"></i>
             </button>
-        </div>        <div class="user-actions">
+        </form>
+        <div class="user-actions">
             <button id="login-button" class="login-btn">
                 Login
             </button>
@@ -97,8 +106,7 @@
                 class="custom-video-player"
                 controls
                 crossorigin
-                playsinline
-                poster="">
+                playsinline>
                 <p>
                     Your browser doesn't support HTML5 video. Please update your browser or try a different one.
                 </p>
@@ -127,7 +135,7 @@
                 <div class="video-stats">
                     <span id="video-views">0 views</span>
                     <span>&bull;</span>
-                    <span id="video-date">April 27, 2025</span>
+                    <span id="video-date"></span>
                     <span>&bull;</span>
                     <span id="video-uploader">Unknown</span>
                 </div>
@@ -250,27 +258,27 @@
                                 <i class="fas fa-cloud-upload-alt"></i>
                             </div>
                             <p class="dropzone-text">Drag and drop a video here or click to select</p>
-                            <p class="dropzone-subtext">MP4, WebM, MOV or AVI. Max 10GB.</p>
+                            <p class="dropzone-subtext">MP4, WebM, MOV or AVI. Large files use server encoding.</p>
                         </div>
                         
                         <div class="form-group">
-                            <label for="video-uploader">Username</label>
-                            <input type="text" id="video-uploader" class="form-control" placeholder="Your username (required)">
+                            <label for="upload-uploader">Username</label>
+                            <input type="text" id="upload-uploader" class="form-control" placeholder="Your username (required)">
                         </div>
                         
                         <div class="form-group">
-                            <label for="video-title">Title</label>
-                            <input type="text" id="video-title" class="form-control" placeholder="Video title (required)">
+                            <label for="upload-title">Title</label>
+                            <input type="text" id="upload-title" class="form-control" placeholder="Video title (required)">
                         </div>
                         
                         <div class="form-group">
-                            <label for="video-description">Description</label>
-                            <textarea id="video-description" class="form-control" placeholder="Video description (required)"></textarea>
+                            <label for="upload-description">Description</label>
+                            <textarea id="upload-description" class="form-control" placeholder="Video description (required)"></textarea>
                         </div>
                         
                         <div class="form-group">
-                            <label for="video-players">Players in clip</label>
-                            <input type="text" id="video-players" class="form-control" placeholder="Comma-separated list of players (optional)">
+                            <label for="upload-players">Players in clip</label>
+                            <input type="text" id="upload-players" class="form-control" placeholder="Comma-separated list of players (optional)">
                             <small class="form-text text-muted">Enter player names separated by commas (e.g. "Player1, Player2, Player3")</small>
                         </div>
                         
@@ -278,7 +286,7 @@
                             <div class="progress-bar">
                                 <div id="upload-progress" class="progress" style="width: 0%;"></div>
                             </div>
-                            <p id="upload-status">Preparing to upload...</p>
+                            <p id="upload-status" role="status">Preparing to upload...</p>
                         </div>
                         
                         <div class="modal-footer">
@@ -294,7 +302,7 @@
                                 <i class="fas fa-cloud-upload-alt"></i>
                             </div>
                             <p class="dropzone-text">Drag and drop multiple videos here or click to select</p>
-                            <p class="dropzone-subtext">MP4, WebM, MOV or AVI. Max 10GB per file.</p>
+                            <p class="dropzone-subtext">MP4, WebM, MOV or AVI. Large files use server encoding.</p>
                         </div>
                         
                         <div class="form-group">
@@ -313,19 +321,20 @@
                 </div>
             </div>
         </div>    </div>    <!-- Load Social Media Meta Module -->
-    <script src="js/socialMediaMeta.js" defer></script>
+    <script src="js/socialMediaMeta.js?v=20261120b" defer></script>
     
     <!-- Load Authentication Module -->
     <script src="js/auth.js"></script>
     
     <!-- Load app.js first for global variables -->
-    <script src="app.js" type="module"></script>
+    <script src="js/replayImages.js?v=20261120b" defer></script>
+    <script src="app.js?v=20261120c" type="module"></script>
       <!-- Load the modular JavaScript files in the correct order -->
-    <script src="js/utils.js" defer></script>
-    <script src="js/videoPlayer.js?v=20260528c" defer></script>
-    <script src="js/videoMetadata.js" defer></script>
-    <script src="js/videoComments.js" defer></script>
+    <script src="js/utils.js?v=20261111a" defer></script>
+    <script src="js/videoPlayer.js?v=20261111a" defer></script>
+    <script src="js/videoMetadata.js?v=20261120b" defer></script>
+    <script src="js/videoComments.js?v=20261120a" defer></script>
       <!-- Load the main video.js file last -->
-    <script src="video.js" defer></script>
+    <script src="video.js?v=20261111a" defer></script>
 </body>
 </html>
