@@ -1356,6 +1356,15 @@ function initUploadModal() {
             if (modalOverlay) {
                 // Use the active class instead of display style
                 modalOverlay.classList.add('active');
+                const limitHint = document.getElementById('upload-size-limit');
+                if (limitHint) {
+                    fetchAppConfig().then(({ server_upload_max_bytes: limit }) => {
+                        limitHint.textContent = limit > 0 ? 'Up to ' + formatFileSize(limit) + ' per video' : '';
+                    }).catch(() => {
+                        // A temporary configuration failure should not block file selection.
+                        limitHint.textContent = '';
+                    });
+                }
                 console.log('Modal displayed - added active class');
                 console.log('Modal overlay classes:', modalOverlay.classList.toString());
                 
@@ -1829,9 +1838,9 @@ function initUploadModal() {
     // Helper function to format file size
     function formatFileSize(bytes) {
         if (bytes < 1024) return bytes + ' B';
-        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-        if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + ' MB';
-        return (bytes / 1073741824).toFixed(1) + ' GB';
+        const unit = bytes >= 1024 ** 3 ? 3 : bytes >= 1024 ** 2 ? 2 : 1;
+        const value = Number((bytes / 1024 ** unit).toFixed(1));
+        return value + ' ' + ['B', 'KiB', 'MiB', 'GiB'][unit];
     }
       // Helper function to reset the form after upload
     function resetUploadForm() {
