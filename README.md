@@ -12,7 +12,7 @@ Replay Hub is a modern web application that allows gamers to upload, share, and 
 ### For Viewers
 - **Browse Video Gallery**: Explore gaming videos in a responsive grid layout
 - **Search Functionality**: Find videos by title, description, uploader, or featured players
-- **Video Player**: Watch videos with standard playback controls
+- **Video Player**: Open Settings → Quality → Source to play the original when its resolution exceeds 720p. The badge shows its resolution. Auto uses adaptive streaming and is restored if the browser cannot play the original. Download Original remains available separately.
 - **View Tracking**: Automatic view count tracking to show popularity
 - **Sorting Options**: Sort videos by popularity, upload date, or duration
 

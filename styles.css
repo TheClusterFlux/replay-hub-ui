@@ -607,9 +607,28 @@ body {
   background: #000;
 }
 
-/* Settings / quality menu — dark theme to match player controls */
+.plyr .source-notice {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(15, 15, 15, 0.94);
+  color: #fff;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* Plyr loads after our stylesheet. Set its theme variables on the menu. */
 .plyr__menu__container {
-  background: rgba(15, 15, 15, 0.96);
+  --plyr-menu-background: rgba(18, 20, 24, 0.97);
+  --plyr-menu-color: #f5f6f8;
+  --plyr-menu-arrow-color: #c2c8d2;
+  --plyr-menu-back-border-color: #424651;
+  --plyr-menu-back-border-shadow-color: transparent;
+  --plyr-video-control-background-hover: #384655;
+  --plyr-control-toggle-checked-background: #098bc5;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 10px;
   backdrop-filter: blur(10px);
@@ -636,19 +655,19 @@ body {
   font-weight: 500;
 }
 
-.plyr__menu__container .plyr__control[role="menuitemradio"][aria-checked="true"] {
-  background: rgba(255, 0, 0, 0.15);
+.plyr .plyr__menu__container .plyr__control[role="menuitemradio"][aria-checked="true"] {
+  background: #174765;
   color: #fff;
 }
 
-.plyr__menu__container .plyr__control[role="menuitemradio"][aria-checked="true"]::before {
-  background: var(--primary-color);
+.plyr .plyr__menu__container .plyr__control[role="menuitemradio"][aria-checked="false"]::before {
+  background: #555d69;
 }
 
 .plyr__menu__container .plyr__badge {
   background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 10px;
+  color: #fff;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.03em;
   border-radius: 3px;
@@ -657,8 +676,32 @@ body {
 }
 
 .plyr__menu__container .plyr__menu__value {
-  color: rgba(255, 255, 255, 0.55);
+  color: #e3e8f0;
   font-size: 12px;
+}
+
+/* Keep the back button and Source reachable above the controls on phones. */
+@media (max-width: 550px) {
+  .plyr:not(.plyr--fullscreen-active) .plyr__menu__container {
+    max-height: calc(56.25vw - 65px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .plyr .plyr__menu__container :is([id$="-quality"], [id$="-speed"]) [role="menu"] {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 2px 5px;
+    padding: 5px;
+  }
+
+  .plyr .plyr__menu__container [role="menuitemradio"] {
+    margin: 0;
+  }
+
+  .plyr .plyr__menu__container [role="menuitemradio"] .plyr__menu__value {
+    padding-left: 0;
+  }
 }
 
 /* Error handling styles */

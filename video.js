@@ -269,10 +269,12 @@ async function initializeVideoUI(s3Url, videoId, videoData = null) {
       return;
     }
     
-    const downloadUrl = videoData?.download_mp4_url || null;
-
     if (window.replayHub && window.replayHub.videoPlayer) {
-      window.replayHub.videoPlayer.initVideoPlayer(s3Url, { downloadUrl });
+      window.replayHub.videoPlayer.initVideoPlayer(s3Url, {
+        downloadUrl: videoData?.download_mp4_url,
+        inlineUrl: videoData?.inline_video_url,
+        resolution: videoData?.resolution,
+      });
     } else {
       showErrorMessage('Video player library failed to load');
       console.error('Missing dependencies:', {

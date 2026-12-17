@@ -18,6 +18,9 @@ window.replayHub = window.replayHub || {};
   
   let currentPlayer = null;
   let currentHls = null;
+  let playerEvents = null;
+  // Plyr requires numeric quality values. Zero is Auto, heights are HLS levels.
+  const SOURCE = -1;
   
   /**
    * Log video element state for debugging (simplified)
@@ -139,7 +142,7 @@ window.replayHub = window.replayHub || {};
   /**
    * Initialize the video player with the given URL
    * @param {string} videoUrl - HLS manifest or direct video URL
-   * @param {{ downloadUrl?: string }} options
+   * @param {{ downloadUrl?: string, inlineUrl?: string, resolution?: string }} options
    */
   async function initVideoPlayer(videoUrl, options = {}) {
     const videoPlayer = document.getElementById('video-player');
@@ -208,8 +211,13 @@ window.replayHub = window.replayHub || {};
       videoPlayer.style.display = 'block';
       videoEmbed.style.display = 'none';
       
+      const source = isHlsStream && getSourceOption(options);
       if (isHlsStream && window.Hls && Hls.isSupported()) {
-        initHlsPlayer(videoPlayer, processedUrl);
+        initHlsPlayer(videoPlayer, processedUrl, source);
+      } else if (source && videoPlayer.canPlayType(videoType)) {
+        // Native HLS exposes Auto but no individual levels.
+        videoPlayer.src = processedUrl;
+        initPlyrPlayer(videoPlayer, { manifest: processedUrl, source });
       } else {
         initDirectPlayer(videoPlayer, processedUrl, videoType);
       }
@@ -226,8 +234,9 @@ window.replayHub = window.replayHub || {};
    * Initialize HLS player using HLS.js
    * @param {HTMLElement} videoElement - The video element
    * @param {string} videoUrl - The HLS stream URL
+   * @param {{height: number, url: string}|null} source - Optional original
    */
-  function initHlsPlayer(videoElement, videoUrl) {
+  function initHlsPlayer(videoElement, videoUrl, source) {
     if (!window.Hls || !Hls.isSupported()) {
       console.warn('HLS not supported, falling back to direct player');
       initDirectPlayer(videoElement, videoUrl, 'application/vnd.apple.mpegurl');
@@ -252,7 +261,7 @@ window.replayHub = window.replayHub || {};
       
       currentHls.on(Hls.Events.MANIFEST_PARSED, function() {
         console.log('HLS manifest parsed successfully');
-        initPlyrPlayer(videoElement, true);
+        initPlyrPlayer(videoElement, { manifest: videoUrl, source });
         currentHls.attachMedia(videoElement);
       });
       currentHls.loadSource(videoUrl);
@@ -407,69 +416,97 @@ window.replayHub = window.replayHub || {};
     return [1080, 720, 480][index] || 480;
   }
 
-  function buildHlsQualityConfig(hls, videoElement) {
-    if (!hls?.levels?.length) return null;
+  function getSourceOption({ inlineUrl, resolution }) {
+    const size = /^([1-9]\d*)\s*[x×]\s*([1-9]\d*)$/i.exec(String(resolution).trim());
+    if (!size || Number(size[2]) <= 720 || !inlineUrl || !validateVideoUrl(inlineUrl).isValid) return null;
 
-    const mapped = hls.levels.map((level, index) => ({
-      index,
-      height: getHlsLevelHeight(level, index),
-    }));
-    const uniqueHeights = [...new Set(mapped.map((entry) => entry.height))].sort((a, b) => b - a);
-    if (uniqueHeights.length <= 1) return null;
-
-    const defaultQuality = hls.currentLevel >= 0
-      ? (mapped[hls.currentLevel]?.height ?? uniqueHeights[0])
-      : 0;
-
-    return {
-      default: defaultQuality,
-      options: [0, ...uniqueHeights],
-      forced: true,
-      onChange: (quality) => applyHlsQuality(hls, mapped, quality, videoElement),
-    };
+    const url = new URL(inlineUrl);
+    // Use the watch origin's /stream gateway. Going via the API origin first
+    // loses the browser's Origin header on the redirect to private storage.
+    const managed = url.origin === window.BASE_URL && /^\/stream\/[\w-]+\/original\.mp4$/.test(url.pathname);
+    return { height: Number(size[2]), url: managed ? url.pathname + url.search : url.href };
   }
 
-  function applyHlsQuality(hls, mapped, quality, videoElement) {
-    const wasPlaying = videoElement && !videoElement.paused && !videoElement.ended;
+  function buildQualityConfig(video, hls, { manifest, source }, signal) {
+    const heights = hls ? hls.levels.map(getHlsLevelHeight) : [];
+    const variants = [...new Set(heights)].sort((a, b) => b - a);
+    if (!source && variants.length <= 1) return null;
 
-    if (quality === 0) {
-      hls.nextLevel = -1;
-      hls.currentLevel = -1;
-      if (wasPlaying && videoElement.paused) {
-        videoElement.play().catch(() => {});
+    let usingSource = false;
+    let pending = null;
+
+    // Keep one Plyr instance so fullscreen, volume and controls survive a
+    // change of media. Retain the position across failed or rapid switches.
+    function changeQuality(quality) {
+      const nextSource = quality === SOURCE;
+      const level = heights.indexOf(quality); // Auto maps to -1.
+      if (usingSource === nextSource) {
+        if (!usingSource && hls && hls.manualLevel !== level) hls.nextLevel = level;
+        return;
       }
-      return;
+      // Plyr restores a saved quality synchronously during construction.
+      // Only an explicit selection should start fetching an original.
+      if (!currentPlayer) return;
+
+      currentPlayer.elements.container.querySelector('.source-notice')?.remove();
+      pending ??= {
+        time: video.currentTime,
+        rate: video.playbackRate,
+        playing: !video.paused && !video.ended,
+      };
+      usingSource = nextSource;
+      if (usingSource) {
+        hls?.stopLoad();
+        hls?.detachMedia();
+        video.src = source.url;
+      } else if (hls) {
+        hls.startLevel = level;
+        hls.loadLevel = level;
+        hls.attachMedia(video);
+        hls.startLoad(pending.time);
+      } else {
+        video.src = manifest;
+      }
     }
 
-    const match = mapped.find((entry) => entry.height === quality);
-    if (!match || hls.currentLevel === match.index) return;
+    function fallback() {
+      currentPlayer.quality = 0;
+      const notice = document.createElement('div');
+      notice.className = 'source-notice';
+      notice.setAttribute('role', 'status');
+      notice.textContent = 'Source couldn’t play here. Switched to Auto.';
+      currentPlayer.elements.container.append(notice);
+      setTimeout(() => notice.remove(), 5000);
+    }
 
-    // Switch at the next segment boundary — avoids flushing buffer / stopping playback
-    hls.nextLevel = match.index;
+    if (source) {
+      video.addEventListener('error', (event) => {
+        if (!usingSource) return;
+        event.stopImmediatePropagation();
+        fallback();
+      }, { capture: true, signal });
 
-    const onSwitched = (_, data) => {
-      if (data.level !== match.index) return;
-      hls.off(Hls.Events.LEVEL_SWITCHED, onSwitched);
-      clearTimeout(switchTimeout);
-      hls.currentLevel = match.index;
-      if (wasPlaying && videoElement.paused) {
-        videoElement.play().catch(() => {});
-      }
-    };
-    hls.on(Hls.Events.LEVEL_SWITCHED, onSwitched);
-    const switchTimeout = setTimeout(() => {
-      hls.off(Hls.Events.LEVEL_SWITCHED, onSwitched);
-      hls.currentLevel = match.index;
-    }, 5000);
-
-    if (wasPlaying) {
-      hls.startLoad(-1);
-      requestAnimationFrame(() => {
-        if (videoElement.paused && !videoElement.ended) {
-          videoElement.play().catch(() => {});
+      video.addEventListener('loadedmetadata', () => {
+        if (!pending) return;
+        // Some browsers accept the MP4 but can only decode its audio track.
+        if (usingSource && !video.videoWidth) {
+          fallback();
+          return;
         }
-      });
+        const { time, rate, playing } = pending;
+        pending = null;
+        video.currentTime = time;
+        video.playbackRate = rate;
+        if (playing) video.play().catch(() => {});
+      }, { signal });
     }
+
+    return {
+      default: 0,
+      options: source ? [0, SOURCE, ...variants] : [0, ...variants],
+      forced: true,
+      onChange: changeQuality,
+    };
   }
   
   /**
@@ -1454,8 +1491,9 @@ window.replayHub = window.replayHub || {};
   /**
    * Initialize Plyr player with custom configuration
    * @param {HTMLElement} videoElement - The video element
+   * @param {{manifest: string, source?: object}} stream - HLS playback options
    */
-  function initPlyrPlayer(videoElement, beforeAttach = false) {
+  function initPlyrPlayer(videoElement, stream = null) {
     if (!window.Plyr) {
       console.warn('Plyr not available, using native controls');
       return;
@@ -1467,7 +1505,8 @@ window.replayHub = window.replayHub || {};
       const initPlyr = () => {
         if (initialized) return;
         initialized = true;
-        const hlsQuality = currentHls ? buildHlsQualityConfig(currentHls, videoElement) : null;
+        playerEvents = new AbortController();
+        const quality = stream && buildQualityConfig(videoElement, currentHls, stream, playerEvents.signal);
         const plyrConfig = {
           controls: [
             'play-large',
@@ -1480,7 +1519,7 @@ window.replayHub = window.replayHub || {};
             'settings',
             'fullscreen'
           ],
-          settings: hlsQuality ? ['quality', 'speed'] : ['speed'],
+          settings: quality ? ['quality', 'speed'] : ['speed'],
           speed: {
             selected: 1,
             options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
@@ -1501,8 +1540,9 @@ window.replayHub = window.replayHub || {};
           captions: { active: false, language: 'auto', update: false },
           i18n: {
             quality: 'Quality',
-            qualityLabel: { 0: 'Auto' },
+            qualityLabel: { 0: 'Auto', [SOURCE]: 'Source' },
             qualityBadge: {
+              [SOURCE]: stream?.source ? `${stream.source.height}p` : '',
               1080: 'HD',
               720: 'HD',
               480: 'SD',
@@ -1510,11 +1550,12 @@ window.replayHub = window.replayHub || {};
           },
         };
 
-        if (hlsQuality) {
-          plyrConfig.quality = hlsQuality;
+        if (quality) {
+          plyrConfig.quality = quality;
         }
         
         currentPlayer = new Plyr(videoElement, plyrConfig);
+        if (currentPlayer.config.quality.selected === SOURCE) currentPlayer.quality = 0;
         
         // Add essential event listeners
         currentPlayer.on('ready', () => {
@@ -1549,11 +1590,11 @@ window.replayHub = window.replayHub || {};
               fallbackToIframe(videoElement.src || videoElement.currentSrc, videoElement, videoEmbed);
             }
           }, 3000);
-        });
+        }, { signal: playerEvents.signal });
       };
-      
+
       // Check if video element is ready
-      if (beforeAttach || videoElement.readyState >= 1 || videoElement.src) {
+      if (stream || videoElement.readyState >= 1 || videoElement.src) {
         initPlyr();
       } else {
         // Wait for loadstart event
@@ -1610,6 +1651,8 @@ window.replayHub = window.replayHub || {};
    * Clean up current player instance
    */
   function cleanupPlayer() {
+    playerEvents?.abort();
+    playerEvents = null;
     cleanupHls();
     cleanupPlyr();
   }
